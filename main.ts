@@ -13,8 +13,8 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const I = process.env.MAKEFUN_INPUT_DIR ?? '/input';
-const O = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+const I = process.env.entrykit_INPUT_DIR ?? '/input';
+const O = process.env.entrykit_OUTPUT_DIR ?? '/output';
 
 // Directions: 0 up, 1 down, 2 left, 3 right.
 const DX = [0, 0, -1, 1];
@@ -116,7 +116,7 @@ function decompose(level: Level): Room[] | null {
     const stack = [i];
     seen[i] = 1;
     while (stack.length > 0) {
-      const c = stack.pop() as number;
+      const c = stack.pop as number;
       cells.push(c);
       const cx = c % w;
       const cy = (c / w) | 0;
@@ -138,7 +138,7 @@ function decompose(level: Level): Room[] | null {
     let entry = -1;
     for (const c of cells) {
       const cy = (c / w) | 0;
-      const ny = cy < hallRow ? cy + 1 : cy - 1;
+      const ny = cy < hallRow ? cy + 1: cy - 1;
       if (ny === hallRow) {
         const n = ny * w + (c % w);
         if (!wall[n]) {
@@ -175,13 +175,13 @@ function solveRoom(level: Level, room: Room): { moves: string; endPlayer: number
   const comp = room.cells;
   const nComp = comp.length;
   const entryIdx = comp.indexOf(room.entry);
-  const localCells = entryIdx >= 0 ? comp.slice() : comp.concat([room.entry]);
+  const localCells = entryIdx >= 0 ? comp.slice: comp.concat([room.entry]);
   const n = localCells.length;
-  const entryLocal = entryIdx >= 0 ? entryIdx : nComp;
+  const entryLocal = entryIdx >= 0 ? entryIdx: nComp;
   const entryIsBoxCell = entryIdx >= 0;
   const toLocal = new Int16Array(w * h).fill(-1);
   for (let i = 0; i < n; i++) toLocal[localCells[i]] = i;
-  const loc = (g: number): number => (g >= 0 && g < w * h ? toLocal[g] : -1);
+  const loc = (g: number): number => (g >= 0 && g < w * h ? toLocal[g]: -1);
 
   // Neighbours on the walk graph (room cells + entry cell) and on the box
   // graph (room cells only: a box never stands on the hallway square).
@@ -196,9 +196,9 @@ function solveRoom(level: Level, room: Room): { moves: string; endPlayer: number
     for (let d = 0; d < 4; d++) {
       const nx = gx + DX[d];
       const ny = gy + DY[d];
-      const v = nx < 0 || nx >= w || ny < 0 || ny >= h ? -1 : loc(ny * w + nx);
+      const v = nx < 0 || nx >= w || ny < 0 || ny >= h ? -1: loc(ny * w + nx);
       row.push(v);
-      brow.push(v >= 0 && v < nComp ? v : -1);
+      brow.push(v >= 0 && v < nComp ? v: -1);
     }
     nb.push(row);
     bnb.push(brow);
@@ -257,7 +257,7 @@ function solveRoom(level: Level, room: Room): { moves: string; endPlayer: number
   const SENT = 63;
   const packBoxes = (b: number[]): number => {
     let p = 0;
-    for (let i = 0; i < 4; i++) p |= (i < b.length ? b[i] : SENT) << (6 * i);
+    for (let i = 0; i < 4; i++) p |= (i < b.length ? b[i]: SENT) << (6 * i);
     return p;
   };
   const unpackBoxes = (p: number, out: number[]): void => {
@@ -273,7 +273,7 @@ function solveRoom(level: Level, room: Room): { moves: string; endPlayer: number
   // to distinct goals by walking distance. Admissible: one push moves
   // one box one cell, so the true remaining push count is at least this.
   const INF = 1 << 30;
-  const hCache = new Map<number, number>();
+  const hCache = new Map<number, number>;
   const heuristic = (boxesPacked: number): number => {
     const hit = hCache.get(boxesPacked);
     if (hit !== undefined) return hit;
@@ -338,8 +338,8 @@ function solveRoom(level: Level, room: Room): { moves: string; endPlayer: number
   // A* (weight 1), weighted A* (weight > 1) or greedy best-first
   // (weight 0) over pushes, with a work budget. Returns the push list.
   const search = (weight: number, cap: number): Push[] | null => {
-    const gScore = new Map<number, number>();
-    const parent = new Map<number, number>();
+    const gScore = new Map<number, number>;
+    const parent = new Map<number, number>;
     const hf: number[] = [];
     const hg: number[] = [];
     const hk: number[] = [];
@@ -368,14 +368,14 @@ function solveRoom(level: Level, room: Room): { moves: string; endPlayer: number
         i = p;
       }
     };
-    const heapPop = (): void => {
+    const heapPop = : void => {
       const last = hf.length - 1;
       hf[0] = hf[last];
       hg[0] = hg[last];
       hk[0] = hk[last];
-      hf.pop();
-      hg.pop();
-      hk.pop();
+      hf.pop;
+      hg.pop;
+      hk.pop;
       let i = 0;
       for (;;) {
         const l = 2 * i + 1;
@@ -397,7 +397,7 @@ function solveRoom(level: Level, room: Room): { moves: string; endPlayer: number
     const h0 = heuristic(startBoxes);
     if (h0 === INF) return null;
     gScore.set(startKey, 0);
-    heapPush(weight === 0 ? h0 : weight * h0, 0, startKey);
+    heapPush(weight === 0 ? h0: weight * h0, 0, startKey);
 
     const boxArr: number[] = [];
     const curMask = new Uint8Array(n);
@@ -408,7 +408,7 @@ function solveRoom(level: Level, room: Room): { moves: string; endPlayer: number
       const f = hf[0];
       const g = hg[0];
       const key = hk[0];
-      heapPop();
+      heapPop;
       if (gScore.get(key) !== g) continue;
       const boxesPacked = key & 0xffffff;
       if (boxesPacked === goalsPacked) {
@@ -420,7 +420,7 @@ function solveRoom(level: Level, room: Room): { moves: string; endPlayer: number
           pushes.push({ box: Math.floor(code / 4) % 256, dir: code % 4 });
           k = Math.floor(code / 1024);
         }
-        pushes.reverse();
+        pushes.reverse;
         return pushes;
       }
       if (++expansions > cap) return null;
@@ -445,7 +445,7 @@ function solveRoom(level: Level, room: Room): { moves: string; endPlayer: number
         }
       }
       for (const p of found) {
-        const next = boxArr.slice();
+        const next = boxArr.slice;
         next[next.indexOf(p.b)] = p.t;
         next.sort((a, b) => a - b);
         const nextPacked = packBoxes(next);
@@ -461,7 +461,7 @@ function solveRoom(level: Level, room: Room): { moves: string; endPlayer: number
         if (known !== undefined && known <= ng) continue;
         gScore.set(nextKey, ng);
         parent.set(nextKey, key * 1024 + p.b * 4 + p.d);
-        heapPush(weight === 0 ? hh : ng + weight * hh, ng, nextKey);
+        heapPush(weight === 0 ? hh: ng + weight * hh, ng, nextKey);
       }
       void f;
     }
@@ -511,7 +511,7 @@ function solveLevel(level: Level): string {
       if (level.goal[i]) goals.push(i);
     }
     const r = solveRoom(level, { cells: floor, entry: level.player, boxes, goals });
-    return r === null ? '' : r.moves;
+    return r === null ? '': r.moves;
   }
   const occ = new Uint8Array(level.w * level.h);
   for (let i = 0; i < occ.length; i++) if (level.box[i]) occ[i] = 1;
@@ -534,7 +534,7 @@ function solveLevel(level: Level): string {
   return moves;
 }
 
-for (const id of readdirSync(I).sort()) {
+for (const id of readdirSync(I).sort) {
   const text = readFileSync(join(I, id, 'level.txt'), 'utf8');
   const moves = solveLevel(parseLevel(text));
   mkdirSync(join(O, id), { recursive: true });
